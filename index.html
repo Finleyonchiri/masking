@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mask Alchemy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #0a0a0f;
+    --cream: #f5f0e8;
+    --gold: #c8a96e;
+    --rust: #c44b2b;
+    --teal: #1a6b6b;
+    --lavender: #8b7aad;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─────────────────────────────────────────── */
+  header {
+    text-align: center;
+    padding: 80px 20px 40px;
+    position: relative;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 9vw, 7rem);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--cream) 30%, var(--gold) 70%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeSlide 1.2s ease both;
+  }
+  header p {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-top: 12px;
+    opacity: 0;
+    animation: fadeSlide 1.2s 0.4s ease both;
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── GRID ────────────────────────────────────────────── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 3px;
+    padding: 40px 24px 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ─── CARD ────────────────────────────────────────────── */
+  .card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: #111;
+    opacity: 0;
+    animation: cardIn 0.8s ease both;
+  }
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+  .card:nth-child(4) { animation-delay: 0.4s; }
+  .card:nth-child(5) { animation-delay: 0.5s; }
+  .card:nth-child(6) { animation-delay: 0.6s; }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .card-inner {
+    width: 100%;
+    padding-bottom: 100%;
+    position: relative;
+  }
+
+  /* canvas fills the card */
+  .card canvas, .card .scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* label */
+  .card-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 14px 18px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.85));
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 10;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.35s, transform 0.35s;
+  }
+  .card:hover .card-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .card-label span {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+  .card-label em {
+    font-style: normal;
+    font-size: 0.55rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+  }
+
+
+  /* ══════════════════════════════════════════════════════
+     CARD 1 — RADIAL IRIS REVEAL
+  ══════════════════════════════════════════════════════ */
+  .iris-scene {
+    background: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .iris-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.18);
+    animation: pulseRing 3s linear infinite;
+  }
+  @keyframes pulseRing {
+    0%   { transform: scale(0.6); opacity: 0.8; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+  .iris-img-wrap {
+    position: absolute;
+    width: 60%; height: 60%;
+    border-radius: 50%;
+    overflow: hidden;
+    animation: irisOpen 2.5s ease both;
+  }
+  @keyframes irisOpen {
+    0%   { clip-path: circle(0%); }
+    100% { clip-path: circle(55%); }
+  }
+  .iris-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: saturate(0.7) contrast(1.1);
+  }
+  .iris-overlay {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(
+      rgba(200,169,110,0.15) 0deg,
+      transparent 90deg,
+      rgba(200,169,110,0.1) 180deg,
+      transparent 270deg,
+      rgba(200,169,110,0.15) 360deg
+    );
+    animation: spinOverlay 12s linear infinite;
+  }
+  @keyframes spinOverlay { to { transform: rotate(360deg); } }
+
+
+  /* ══════════════════════════════════════════════════════
+     CARD 2 — SVG TEXT MASK WITH PARALLAX FILL
+  ══════════════════════════════════════════════════════ */
+  .textmask-scene {
+    background: linear-gradient(160deg, #1a1a2e 0%, #0f0f0f 100%);
+    overflow: hidden;
+  }
+  .textmask-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+  }
+
+  /* ══════════════════════════════════════════════════════
+     CARD 3 — POLYGON SHATTER MASK
+  ══════════════════════════════════════════════════════ */
+  .shatter-scene {
+    background: #050508;
+  }
+
+  /* ══════════════════════════════════════════════════════
+     CARD 4 — SCANLINE + GLITCH MASK
+  ══════════════════════════════════════════════════════ */
+  .glitch-scene {
+    background: #000;
+    overflow: hidden;
+  }
+  .glitch-img {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: saturate(0) contrast(1.2);
+  }
+  .glitch-img.ch-r { filter: saturate(0) contrast(1.2); mix-blend-mode: screen; animation: glitchR 3s steps(1) infinite; }
+  .glitch-img.ch-g { filter: saturate(0) contrast(1.2); mix-blend-mode: screen; animation: glitchG 3s steps(1) infinite; }
+  .scanlines {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.35) 3px,
+      rgba(0,0,0,0.35) 4px
+    );
+    pointer-events: none;
+    z-index: 3;
+    animation: scanScroll 6s linear infinite;
+  }
+  @keyframes scanScroll { to { background-position: 0 100px; } }
+
+  .glitch-text {
+    position: absolute;
+    bottom: 30%; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.5rem, 4vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #fff;
+    text-shadow: 2px 0 #f00, -2px 0 #0ff;
+    animation: glitchText 4s steps(1) infinite;
+    z-index: 4;
+    white-space: nowrap;
+  }
+  @keyframes glitchText {
+    0%,94%  { text-shadow: 2px 0 #f00, -2px 0 #0ff; transform: translateX(-50%); }
+    95%     { text-shadow: -4px 0 #f00, 4px 0 #0ff; transform: translateX(calc(-50% + 4px)); }
+    96%     { text-shadow: 4px 0 #f00, -4px 0 #0ff; transform: translateX(calc(-50% - 4px)); }
+    97%     { text-shadow: 2px 0 #f00, -2px 0 #0ff; transform: translateX(-50%); clip-path: inset(40% 0 50% 0); }
+    98%     { clip-path: inset(0 0 0 0); text-shadow: -2px 0 #f00, 2px 0 #0ff; }
+    99%,100%{ text-shadow: 2px 0 #f00, -2px 0 #0ff; transform: translateX(-50%); }
+  }
+  @keyframes glitchR {
+    0%,90%  { transform: translate(0); }
+    91%     { transform: translate(-4px, 0); }
+    92%     { transform: translate(4px, 2px); }
+    93%     { transform: translate(0); }
+  }
+  @keyframes glitchG {
+    0%,90%  { transform: translate(0); }
+    91%     { transform: translate(4px, 0); }
+    92%     { transform: translate(-2px, -2px); }
+    93%     { transform: translate(0); }
+  }
+
+
+  /* ══════════════════════════════════════════════════════
+     CARD 5 — LIQUID BLOB MASK
+  ══════════════════════════════════════════════════════ */
+  .blob-scene {
+    background: radial-gradient(ellipse at 30% 40%, #1a1a3e 0%, #050508 100%);
+  }
+
+  /* ══════════════════════════════════════════════════════
+     CARD 6 — GRID TILE REVEAL
+  ══════════════════════════════════════════════════════ */
+  .tiles-scene {
+    background: var(--ink);
+    display: grid;
+  }
+
+
+  /* ─── FOOTER ──────────────────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 40px 20px 60px;
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    color: rgba(245,240,232,0.25);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Mask Alchemy</h1>
+  <p>Six techniques · Pure HTML + CSS + JS</p>
+</header>
+
+<div class="grid">
+
+  <!-- CARD 1 · IRIS REVEAL -->
+  <div class="card" id="card1">
+    <div class="card-inner">
+      <div class="scene iris-scene">
+        <div class="iris-ring" style="width:55%;padding-bottom:55%;animation-delay:0s"></div>
+        <div class="iris-ring" style="width:55%;padding-bottom:55%;animation-delay:1s"></div>
+        <div class="iris-ring" style="width:55%;padding-bottom:55%;animation-delay:2s"></div>
+        <div class="iris-overlay"></div>
+        <div class="iris-img-wrap">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="mountain">
+        </div>
+      </div>
+    </div>
+    <div class="card-label"><span>Iris Reveal</span><em>clip-path circle</em></div>
+  </div>
+
+  <!-- CARD 2 · SVG TEXT MASK -->
+  <div class="card" id="card2">
+    <div class="card-inner">
+      <div class="scene textmask-scene">
+        <svg class="textmask-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <mask id="txtMask">
+              <rect width="400" height="400" fill="black"/>
+              <text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle"
+                    font-family="'Cormorant Garamond', serif" font-size="130" font-weight="600"
+                    fill="white">ART</text>
+              <text x="50%" y="72%" dominant-baseline="middle" text-anchor="middle"
+                    font-family="'Cormorant Garamond', serif" font-size="60" font-weight="300" font-style="italic"
+                    fill="white">alchemy</text>
+            </mask>
+            <mask id="txtMask2">
+              <rect width="400" height="400" fill="black"/>
+              <text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle"
+                    font-family="'Cormorant Garamond', serif" font-size="130" font-weight="600"
+                    fill="white">ART</text>
+              <text x="50%" y="72%" dominant-baseline="middle" text-anchor="middle"
+                    font-family="'Cormorant Garamond', serif" font-size="60" font-weight="300" font-style="italic"
+                    fill="white">alchemy</text>
+            </mask>
+          </defs>
+          <!-- Animated image fill inside text mask -->
+          <g mask="url(#txtMask)">
+            <image id="svgImg" href="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80"
+                   x="-20" y="0" width="440" height="400"
+                   preserveAspectRatio="xMidYMid slice">
+              <animateTransform attributeName="transform" type="translate"
+                from="-20 0" to="20 0" dur="8s" repeatCount="indefinite"
+                calcMode="spline" keySplines="0.45 0 0.55 1"
+                values="-20 0;20 0;-20 0"/>
+            </image>
+            <rect width="400" height="400"
+                  fill="url(#shimmer)" opacity="0.3"/>
+          </g>
+          <!-- Outline stroke for extra depth -->
+          <text x="50%" y="44%" dominant-baseline="middle" text-anchor="middle"
+                font-family="'Cormorant Garamond', serif" font-size="130" font-weight="600"
+                fill="none" stroke="rgba(200,169,110,0.25)" stroke-width="0.5">ART</text>
+          <text x="50%" y="72%" dominant-baseline="middle" text-anchor="middle"
+                font-family="'Cormorant Garamond', serif" font-size="60" font-weight="300" font-style="italic"
+                fill="none" stroke="rgba(200,169,110,0.2)" stroke-width="0.5">alchemy</text>
+
+          <defs>
+            <linearGradient id="shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="white" stop-opacity="0">
+                <animate attributeName="offset" values="0;1;0" dur="3s" repeatCount="indefinite"/>
+              </stop>
+              <stop offset="50%" stop-color="white" stop-opacity="0.5">
+                <animate attributeName="offset" values="0.5;1.5;0.5" dur="3s" repeatCount="indefinite"/>
+              </stop>
+              <stop offset="100%" stop-color="white" stop-opacity="0">
+                <animate attributeName="offset" values="1;2;1" dur="3s" repeatCount="indefinite"/>
+              </stop>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+    <div class="card-label"><span>SVG Text Mask</span><em>svg mask + animate</em></div>
+  </div>
+
+  <!-- CARD 3 · POLYGON SHATTER -->
+  <div class="card" id="card3">
+    <div class="card-inner">
+      <div class="scene shatter-scene">
+        <canvas id="shatterCanvas"></canvas>
+      </div>
+    </div>
+    <div class="card-label"><span>Polygon Shatter</span><em>canvas clip triangles</em></div>
+  </div>
+
+  <!-- CARD 4 · GLITCH SCANLINE -->
+  <div class="card" id="card4">
+    <div class="card-inner">
+      <div class="scene glitch-scene">
+        <img class="glitch-img" src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80" alt="">
+        <div class="scanlines"></div>
+        <div class="glitch-text">SIGNAL</div>
+        <canvas id="glitchCanvas" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.18;z-index:2;pointer-events:none;"></canvas>
+      </div>
+    </div>
+    <div class="card-label"><span>Glitch Mask</span><em>css clip-path + keyframes</em></div>
+  </div>
+
+  <!-- CARD 5 · BLOB MASK -->
+  <div class="card" id="card5">
+    <div class="card-inner">
+      <div class="scene blob-scene">
+        <canvas id="blobCanvas"></canvas>
+      </div>
+    </div>
+    <div class="card-label"><span>Liquid Blob</span><em>canvas bezier mask</em></div>
+  </div>
+
+  <!-- CARD 6 · TILE GRID REVEAL -->
+  <div class="card" id="card6">
+    <div class="card-inner">
+      <div class="scene tiles-scene">
+        <canvas id="tilesCanvas"></canvas>
+      </div>
+    </div>
+    <div class="card-label"><span>Tile Reveal</span><em>canvas grid animation</em></div>
+  </div>
+
+</div>
+
+<footer>mask-alchemy · pure html · css · javascript</footer>
+
+<script>
+/* ────────────────────────────────────────────────
+   Utility: resize a canvas to its container
+──────────────────────────────────────────────── */
+function fitCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width  = rect.width  || 400;
+  canvas.height = rect.height || 400;
+}
+
+/* ════════════════════════════════════════════════
+   CARD 3 — POLYGON SHATTER
+════════════════════════════════════════════════ */
+(function shatter() {
+  const canvas = document.getElementById('shatterCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=80';
+
+  // Generate random triangulation
+  const COLS = 7, ROWS = 7;
+  let tris = [];
+  let t = 0;
+
+  function buildTris(W, H) {
+    tris = [];
+    const pts = [];
+    const cw = W / COLS, ch = H / ROWS;
+    for (let r = 0; r <= ROWS; r++) {
+      for (let c = 0; c <= COLS; c++) {
+        pts.push([
+          c * cw + (Math.random() - 0.5) * cw * 0.5,
+          r * ch + (Math.random() - 0.5) * ch * 0.5
+        ]);
+      }
+    }
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const a = r * (COLS + 1) + c;
+        const b = a + 1;
+        const d = a + (COLS + 1);
+        const e = d + 1;
+        tris.push({
+          verts: [pts[a], pts[b], pts[d]],
+          delay: (Math.random() * 1.5),
+          dur: 0.8 + Math.random() * 0.6,
+          dx: (Math.random() - 0.5) * 80,
+          dy: (Math.random() - 0.5) * 80,
+          dr: (Math.random() - 0.5) * 1.2,
+          cx: (pts[a][0]+pts[b][0]+pts[d][0])/3,
+          cy: (pts[a][1]+pts[b][1]+pts[d][1])/3,
+        });
+        tris.push({
+          verts: [pts[b], pts[e], pts[d]],
+          delay: (Math.random() * 1.5),
+          dur: 0.8 + Math.random() * 0.6,
+          dx: (Math.random() - 0.5) * 80,
+          dy: (Math.random() - 0.5) * 80,
+          dr: (Math.random() - 0.5) * 1.2,
+          cx: (pts[b][0]+pts[e][0]+pts[d][0])/3,
+          cy: (pts[b][1]+pts[e][1]+pts[d][1])/3,
+        });
+      }
+    }
+  }
+
+  function ease(x) {
+    return x < 0.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2;
+  }
+
+  function drawFrame(W, H) {
+    ctx.clearRect(0, 0, W, H);
+    const CYCLE = 5; // seconds
+    const phase = (t % CYCLE) / CYCLE; // 0→1
+    // 0–0.4 shatter out, 0.4–0.6 invisible, 0.6–1 reassemble
+    let progress;
+    if (phase < 0.4) {
+      progress = ease(phase / 0.4); // 0→1 (breaking)
+    } else if (phase < 0.6) {
+      progress = 1;
+    } else {
+      progress = 1 - ease((phase - 0.6) / 0.4); // 1→0 (reassembling)
+    }
+
+    for (const tri of tris) {
+      const p = Math.max(0, Math.min(1, progress));
+      const tx = tri.dx * p;
+      const ty = tri.dy * p;
+      const tr = tri.dr * p;
+      const alpha = 1 - p * 0.7;
+
+      ctx.save();
+      ctx.translate(tri.cx + tx, tri.cy + ty);
+      ctx.rotate(tr);
+      ctx.translate(-tri.cx, -tri.cy);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(tri.verts[0][0], tri.verts[0][1]);
+      ctx.lineTo(tri.verts[1][0], tri.verts[1][1]);
+      ctx.lineTo(tri.verts[2][0], tri.verts[2][1]);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(img, 0, 0, W, H);
+      // Teal tint
+      ctx.fillStyle = `rgba(26,107,107,${p*0.25})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      // Edge lines
+      ctx.save();
+      ctx.translate(tri.cx + tx, tri.cy + ty);
+      ctx.rotate(tr);
+      ctx.translate(-tri.cx, -tri.cy);
+      ctx.globalAlpha = p * 0.5;
+      ctx.strokeStyle = 'rgba(200,169,110,0.6)';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(tri.verts[0][0], tri.verts[0][1]);
+      ctx.lineTo(tri.verts[1][0], tri.verts[1][1]);
+      ctx.lineTo(tri.verts[2][0], tri.verts[2][1]);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  let last = null;
+  function loop(ts) {
+    if (!last) last = ts;
+    t += (ts - last) / 1000;
+    last = ts;
+    fitCanvas(canvas);
+    drawFrame(canvas.width, canvas.height);
+    if (tris.length === 0 || canvas.width !== (canvas.parentElement.getBoundingClientRect().width|0)) {
+      buildTris(canvas.width, canvas.height);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  img.onload = () => {
+    fitCanvas(canvas);
+    buildTris(canvas.width, canvas.height);
+    requestAnimationFrame(loop);
+  };
+  img.onerror = () => {
+    fitCanvas(canvas);
+    buildTris(canvas.width, canvas.height);
+    requestAnimationFrame(loop);
+  };
+})();
+
+
+/* ════════════════════════════════════════════════
+   CARD 4 — GLITCH CRT NOISE on canvas
+════════════════════════════════════════════════ */
+(function glitchNoise() {
+  const canvas = document.getElementById('glitchCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function drawNoise() {
+    fitCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    if (Math.random() > 0.7) {
+      // random horizontal tear
+      const y = Math.random() * H;
+      const h = 2 + Math.random() * 6;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = `rgba(255,255,255,${0.05 + Math.random()*0.15})`;
+      ctx.fillRect(0, y, W, h);
+    } else {
+      ctx.clearRect(0, 0, W, H);
+    }
+  }
+
+  setInterval(drawNoise, 80);
+})();
+
+
+/* ════════════════════════════════════════════════
+   CARD 5 — LIQUID BLOB MASK (canvas)
+════════════════════════════════════════════════ */
+(function blob() {
+  const canvas = document.getElementById('blobCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = 'https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=600&q=80';
+
+  let t = 0;
+
+  function blobPath(cx, cy, r, pts, tOff) {
+    const step = (Math.PI * 2) / pts;
+    ctx.beginPath();
+    for (let i = 0; i <= pts; i++) {
+      const angle = i * step;
+      const noise = Math.sin(angle * 3 + tOff) * 0.12
+                  + Math.sin(angle * 5 - tOff * 1.3) * 0.07
+                  + Math.sin(angle * 7 + tOff * 0.7) * 0.04;
+      const rad = r * (1 + noise);
+      const x = cx + Math.cos(angle) * rad;
+      const y = cy + Math.sin(angle) * rad;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function frame() {
+    fitCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    t += 0.012;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Subtle background gradient
+    const bg = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, W*0.7);
+    bg.addColorStop(0, '#1a1a3e');
+    bg.addColorStop(1, '#050508');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const cx = W/2 + Math.sin(t * 0.4) * W * 0.06;
+    const cy = H/2 + Math.cos(t * 0.3) * H * 0.06;
+    const r  = Math.min(W, H) * 0.35;
+
+    // Glow rings
+    for (let g = 3; g >= 1; g--) {
+      ctx.save();
+      blobPath(cx, cy, r * (1 + g * 0.08), 24, t - g * 0.2);
+      ctx.strokeStyle = `rgba(139,122,173,${0.08/g})`;
+      ctx.lineWidth = g * 4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Clip image to blob
+    ctx.save();
+    blobPath(cx, cy, r, 24, t);
+    ctx.clip();
+    if (img.complete && img.naturalWidth) {
+      ctx.drawImage(img, cx - r*1.1, cy - r*1.1, r*2.2, r*2.2);
+    } else {
+      ctx.fillStyle = '#1a6b6b';
+      ctx.fillRect(0, 0, W, H);
+    }
+    // Purple tint
+    ctx.fillStyle = 'rgba(139,122,173,0.25)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // Outline
+    ctx.save();
+    blobPath(cx, cy, r, 24, t);
+    ctx.strokeStyle = 'rgba(139,122,173,0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // Floating particles inside blob
+    for (let p = 0; p < 8; p++) {
+      const pa = (p / 8) * Math.PI * 2 + t * 0.5;
+      const pr = r * (0.3 + Math.sin(t + p) * 0.2);
+      const px = cx + Math.cos(pa) * pr;
+      const py = cy + Math.sin(pa) * pr;
+      ctx.save();
+      ctx.globalAlpha = 0.5 + Math.sin(t*2 + p) * 0.3;
+      ctx.fillStyle = p % 2 ? 'rgba(200,169,110,0.9)' : 'rgba(255,255,255,0.7)';
+      ctx.beginPath();
+      ctx.arc(px, py, 2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  img.onload = () => requestAnimationFrame(frame);
+  img.onerror = () => requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
+})();
+
+
+/* ════════════════════════════════════════════════
+   CARD 6 — TILE GRID REVEAL
+════════════════════════════════════════════════ */
+(function tiles() {
+  const canvas = document.getElementById('tilesCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=600&q=80';
+
+  const COLS = 8, ROWS = 8;
+  const CYCLE = 3.5; // seconds
+  let t = 0, last = null;
+  let tileOrder = [];
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+
+  function buildOrder() {
+    tileOrder = [];
+    for (let r = 0; r < ROWS; r++)
+      for (let c = 0; c < COLS; c++)
+        tileOrder.push([c, r]);
+    shuffle(tileOrder);
+  }
+  buildOrder();
+
+  function ease(x) { return x < 0.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2; }
+
+  function frame(ts) {
+    if (!last) last = ts;
+    t += (ts - last) / 1000;
+    last = ts;
+
+    fitCanvas(canvas);
+    const W = canvas.width, H = canvas.height;
+    const cw = W / COLS, ch = H / ROWS;
+    const phase = (t % CYCLE) / CYCLE;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0a0a0f';
+    ctx.fillRect(0, 0, W, H);
+
+    const total = tileOrder.length;
+
+    tileOrder.forEach(([c, r], i) => {
+      // Each tile has staggered reveal/hide
+      const stagger = i / total;
+      let alpha;
+      // phase: 0→0.45 reveal, 0.45→0.55 hold, 0.55→1 hide
+      if (phase < 0.45) {
+        const local = (phase / 0.45 - stagger * 0.6);
+        alpha = ease(Math.max(0, Math.min(1, local * 2)));
+      } else if (phase < 0.55) {
+        alpha = 1;
+      } else {
+        const local = ((phase - 0.55) / 0.45 - stagger * 0.6);
+        alpha = 1 - ease(Math.max(0, Math.min(1, local * 2)));
+      }
+
+      if (alpha <= 0) return;
+
+      const x = c * cw, y = r * ch;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Scale from center of tile
+      const cx2 = x + cw/2, cy2 = y + ch/2;
+      const sc = 0.4 + alpha * 0.6;
+      ctx.translate(cx2, cy2);
+      ctx.scale(sc, sc);
+      ctx.translate(-cx2, -cy2);
+      ctx.beginPath();
+      ctx.rect(x + 1, y + 1, cw - 2, ch - 2);
+      ctx.clip();
+      if (img.complete && img.naturalWidth) {
+        ctx.drawImage(img, 0, 0, W, H);
+      }
+      // Color tint per tile row
+      const hues = ['rgba(200,169,110,', 'rgba(26,107,107,', 'rgba(196,75,43,', 'rgba(139,122,173,'];
+      ctx.fillStyle = hues[r % hues.length] + '0.22)';
+      ctx.fillRect(x, y, cw, ch);
+      ctx.restore();
+
+      // Tile border highlight
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.6;
+      ctx.strokeStyle = 'rgba(200,169,110,0.5)';
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(x+1.5, y+1.5, cw-3, ch-3);
+      ctx.restore();
+    });
+
+    // regenerate shuffle each full cycle
+    if ((t % CYCLE) < 0.02) buildOrder();
+
+    requestAnimationFrame(frame);
+  }
+
+  img.onload  = () => requestAnimationFrame(frame);
+  img.onerror = () => requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
